@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detalle del Producto - Numas'bussines</title>
+<link rel="stylesheet" href="style/styles.css">
+</head>
+<body>
+<header class="header">
+  <h1>Numas'bussines</h1>
+  <button class="menu-toggle">☰</button>
+  <nav class="nav">
+    <a href="index.html">Inicio</a>
+    <a href="somiers.html">Somiers</a>
+    <a href="colchones.html">Colchones</a>
+    <a href="closets.html">Closets</a>
+    <a href="sala.html">Salas</a>
+    <a href="comedor.html">Comedores</a>
+  </nav>
+</header>
+
+<main class="detalle-container">
+  <a href="javascript:history.back()" class="volver">← Volver</a>
+  
+  <div class="detalle-producto">
+    <div class="detalle-imagen">
+        
+      <!-- Imagen principal grande -->
+      <div class="imagen-principal-container">
+        <img src="img/eli.png" alt="Producto" id="producto-imagen">
+      </div>
+      <!-- Miniaturas abajo en horizontal -->
+      <div class="miniaturas-horizontales" id="miniaturas-container">
+        <!-- Las miniaturas se generan dinámicamente con JavaScript -->
+      </div>
+    </div>
+    
+    <div class="detalle-info">
+      <h1 id="producto-nombre">Somier Individual</h1>
+      <div class="precio" id="producto-precio">$300</div>
+      
+      <div class="descripcion">
+        <h3>Descripción</h3>
+        <p id="producto-descripcion">Somier individual de alta calidad, diseñado para brindar el máximo confort y soporte. Ideal para habitaciones individuales o juveniles.</p>
+      </div>
+      
+      <div class="caracteristicas">
+        <h3>Características</h3>
+        <ul id="producto-caracteristicas">
+          <li>Medidas: 90 x 190 cm</li>
+          <li>Estructura reforzada en madera</li>
+          <li>Base de listones flexibles</li>
+          <li>Máxima ventilación para el colchón</li>
+          <li>Fácil armado e instalación</li>
+        </ul>
+      </div>
+      
+      <div class="selector-color">
+        <h3>Elige el color:</h3>
+        <div class="colores">
+          <button class="color-btn" data-color="Negro" data-color-code="#1a1a1a" onclick="seleccionarColor('Negro', '#1a1a1a', this)">
+            <span class="color-muestra" style="background: #1a1a1a;"></span>
+            Negro
+          </button>
+          <button class="color-btn" data-color="Blanco" data-color-code="#f5f5f5" onclick="seleccionarColor('Blanco', '#f5f5f5', this)">
+            <span class="color-muestra" style="background: #f5f5f5; border: 1px solid #ddd;"></span>
+            Blanco
+          </button>
+          <button class="color-btn" data-color="Gris" data-color-code="#808080" onclick="seleccionarColor('Gris', '#808080', this)">
+            <span class="color-muestra" style="background: #808080;"></span>
+            Gris
+          </button>
+        </div>
+        <p class="color-seleccionado" id="color-seleccionado-texto">Color seleccionado: <span>Ninguno</span></p>
+      </div>
+      
+      <div class="cantidad-selector">
+        <h3>Cantidad:</h3>
+        <div class="cantidad-control">
+          <button class="cantidad-btn" onclick="cambiarCantidad(-1)">-</button>
+          <input type="number" id="cantidad" value="1" min="1" max="10" readonly>
+          <button class="cantidad-btn" onclick="cambiarCantidad(1)">+</button>
+        </div>
+      </div>
+      
+      <div class="total-precio">
+        <h3>Total:</h3>
+        <div class="total-monto" id="total-monto">$300</div>
+      </div>
+      
+      <button class="btn-comprar" onclick="enviarWhatsApp()">
+        Comprar Ahora
+      </button>
+    </div>
+  </div>
+</main>
+
+<a href="https://wa.me/573001234567" class="whatsapp" target="_blank">💬</a>
+
+<script>
+// Variables globales
+let productoActual = {
+  nombre: '',
+  precio: 0,
+  descripcion: '',
+  caracteristicas: []
+};
+
+let colorSeleccionado = '';
+let cantidad = 1;
+let productoKeyActual = '';
+let imagenesProducto = [];
+
+// BASE DE DATOS DE IMÁGENES POR PRODUCTO
+const imagenesPorProducto = {
+  'somier_individual': {
+    imagenes: [
+      'img/eli.png',
+      'img/gato1n.jpg',
+      'img/gato2.jpg',
+      'img/gato3.avif'
+    ]
+  },
+  'somier_doble': {
+    imagenes: [
+      'img/somier_doble_1.jpg',
+      'img/somier_doble_2.jpg',
+      'img/somier_doble_3.jpg',
+      'img/somier_doble_4.jpg'
+    ]
+  },
+  'somier_entero': {
+    imagenes: [
+      'img/somier_entero_1.jpg',
+      'img/somier_entero_2.jpg',
+      'img/somier_entero_3.jpg',
+      'img/somier_entero_4.jpg'
+    ]
+  },
+  'colchon_1': {
+    imagenes: [
+      'img/colchon_ortoconfort_1.jpg',
+      'img/colchon_ortoconfort_2.jpg',
+      'img/colchon_ortoconfort_3.jpg',
+      'img/colchon_ortoconfort_4.jpg'
+    ]
+  },
+  'colchon_2': {
+    imagenes: [
+      'img/colchon_premium_1.jpg',
+      'img/colchon_premium_2.jpg',
+      'img/colchon_premium_3.jpg',
+      'img/colchon_premium_4.jpg'
+    ]
+  },
+  'closets_2p': {
+    imagenes: [
+      'img/closet_2p_1.jpg',
+      'img/closet_2p_2.jpg',
+      'img/closet_2p_3.jpg',
+      'img/closet_2p_4.jpg'
+    ]
+  },
+  'closets_3p': {
+    imagenes: [
+      'img/closet_3p_1.jpg',
+      'img/closet_3p_2.jpg',
+      'img/closet_3p_3.jpg',
+      'img/closet_3p_4.jpg'
+    ]
+  },
+  'sala_1': {
+    imagenes: [
+      'img/sala_moderna_1.jpg',
+      'img/sala_moderna_2.jpg',
+      'img/sala_moderna_3.jpg',
+      'img/sala_moderna_4.jpg'
+    ]
+  },
+  'sala_2': {
+    imagenes: [
+      'img/sala_clasica_1.jpg',
+      'img/sala_clasica_2.jpg',
+      'img/sala_clasica_3.jpg',
+      'img/sala_clasica_4.jpg'
+    ]
+  },
+  'comedor_1': {
+    imagenes: [
+      'img/comedor_moderno_1.jpg',
+      'img/comedor_moderno_2.jpg',
+      'img/comedor_moderno_3.jpg',
+      'img/comedor_moderno_4.jpg'
+    ]
+  },
+  'comedor_2': {
+    imagenes: [
+      'img/comedor_rustico_1.jpg',
+      'img/comedor_rustico_2.jpg',
+      'img/comedor_rustico_3.jpg',
+      'img/comedor_rustico_4.jpg'
+    ]
+  }
+};
+
+// BASE DE DATOS DE PRODUCTOS
+const productosData = {
+  'somier_individual': {
+    nombre: 'Somier Individual',
+    precio: 300,
+    descripcion: 'Somier individual de alta calidad, diseñado para brindar el máximo confort y soporte. Ideal para habitaciones individuales o juveniles.',
+    caracteristicas: [
+      'Medidas: 90 x 190 cm',
+      'Estructura reforzada en madera',
+      'Base de listones flexibles',
+      'Máxima ventilación para el colchón',
+      'Fácil armado e instalación'
+    ]
+  },
+  'somier_doble': {
+    nombre: 'Somier Doble',
+    precio: 500,
+    descripcion: 'Somier doble con diseño elegante y funcional. Perfecto para parejas que buscan confort y estilo en su dormitorio.',
+    caracteristicas: [
+      'Medidas: 135 x 190 cm',
+      'Estructura maciza de madera',
+      'Sistema de suspensiones de alta resistencia',
+      'Acabado moderno y sofisticado',
+      'Incluye cabecero a juego'
+    ]
+  },
+  'somier_entero': {
+    nombre: 'Somier Entero',
+    precio: 300,
+    descripcion: 'Somier entero con cabecero del mismo color. Diseño clásico y elegante que complementa perfectamente cualquier decoración.',
+    caracteristicas: [
+      'Medidas: 150 x 190 cm',
+      'Incluye cabecero decorativo',
+      'Estructura robusta y duradera',
+      'Base de listones reforzados',
+      'Acabado en pintura antihongos'
+    ]
+  },
+  'colchon_1': {
+    nombre: 'Colchón Ortho Confort',
+    precio: 450,
+    descripcion: 'Colchón ortopédico de alta densidad que se adapta perfectamente a tu cuerpo, brindando el soporte necesario para un descanso reparador.',
+    caracteristicas: [
+      'Espuma de alta densidad 25kg/m³',
+      'Tecnología memory foam',
+      'Funda hipoalergénica',
+      '10 años de garantía',
+      'Libre de sustancias tóxicas'
+    ]
+  },
+  'colchon_2': {
+    nombre: 'Colchón Premium',
+    precio: 650,
+    descripcion: 'Colchón premium con tecnología de última generación para un descanso superior. Ideal para quienes buscan lo mejor en confort.',
+    caracteristicas: [
+      'Sistema de resortes pocket',
+      'Capa de memory foam de 5cm',
+      'Tecnología anti-ácaros',
+      'Transpirable y fresco',
+      '15 años de garantía'
+    ]
+  },
+  'closets_2p': {
+    nombre: 'Closet 2 Puertas',
+    precio: 380,
+    descripcion: 'Closet práctico y funcional con 2 puertas, ideal para espacios pequeños sin sacrificar capacidad de almacenamiento.',
+    caracteristicas: [
+      'Medidas: 120 x 60 x 200 cm',
+      '2 puertas con tiradores modernos',
+      'Barra para colgar ropa',
+      'Estante superior amplio',
+      'Acabado en melamina resistente'
+    ]
+  },
+  'closets_3p': {
+    nombre: 'Closet 3 Puertas',
+    precio: 550,
+    descripcion: 'Amplio closet de 3 puertas con gran capacidad de almacenamiento. Perfecto para organizar toda tu ropa y accesorios.',
+    caracteristicas: [
+      'Medidas: 180 x 60 x 200 cm',
+      '3 puertas con sistema de cierre suave',
+      'Doble barra para colgar',
+      '4 cajones internos',
+      'Estantes ajustables'
+    ]
+  },
+  'sala_1': {
+    nombre: 'Juego de Sala Moderno',
+    precio: 890,
+    descripcion: 'Elegante juego de sala con diseño contemporáneo. Incluye sofá de 3 plazas y dos sillones individuales.',
+    caracteristicas: [
+      'Sofá 3 plazas + 2 sillones',
+      'Tapizado en tela de alta resistencia',
+      'Estructura de madera maciza',
+      'Cojines con espuma de alta densidad',
+      'Patas metálicas con acabado cromado'
+    ]
+  },
+  'sala_2': {
+    nombre: 'Juego de Sala Clásico',
+    precio: 750,
+    descripcion: 'Juego de sala de estilo clásico que aporta elegancia y calidez a tu hogar. Ideal para familias que buscan confort y estilo.',
+    caracteristicas: [
+      'Sofá cama de 3 plazas',
+      '2 sillones reclinables',
+      'Tapizado en cuerina premium',
+      'Estructura reforzada',
+      'Cojines desenfundables'
+    ]
+  },
+  'comedor_1': {
+    nombre: 'Comedor Moderno 6 Puestos',
+    precio: 620,
+    descripcion: 'Comedor contemporáneo con mesa de 6 puestos y sillas ergonómicas. Perfecto para reuniones familiares.',
+    caracteristicas: [
+      'Mesa: 150 x 90 cm',
+      '6 sillas con respaldo acolchado',
+      'Superficie resistente a manchas',
+      'Estructura robusta',
+      'Fácil limpieza y mantenimiento'
+    ]
+  },
+  'comedor_2': {
+    nombre: 'Comedor Rústico 8 Puestos',
+    precio: 950,
+    descripcion: 'Elegante comedor de estilo rústico moderno. Mesa extensible y sillas cómodas para disfrutar en familia.',
+    caracteristicas: [
+      'Mesa extensible: 180-240 cm',
+      '8 sillas tapizadas',
+      'Acabado en madera natural',
+      'Protección anti-rayones',
+      'Incluye mantel protector'
+    ]
+  }
+};
+
+function cargarProducto() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const producto = urlParams.get('producto');
+  productoKeyActual = producto;
+  
+  const data = productosData[producto];
+  const imagenes = imagenesPorProducto[producto];
+  
+  if (data) {
+    productoActual = data;
+    document.getElementById('producto-nombre').textContent = data.nombre;
+    document.getElementById('producto-precio').textContent = '$' + data.precio;
+    document.getElementById('producto-descripcion').textContent = data.descripcion;
+    
+    const listaCaracteristicas = document.getElementById('producto-caracteristicas');
+    listaCaracteristicas.innerHTML = '';
+    data.caracteristicas.forEach(car => {
+      const li = document.createElement('li');
+      li.textContent = car;
+      listaCaracteristicas.appendChild(li);
+    });
+    
+    if (imagenes && imagenes.imagenes.length > 0) {
+      imagenesProducto = imagenes.imagenes;
+      cargarMiniaturas(imagenesProducto);
+      document.getElementById('producto-imagen').src = imagenesProducto[0];
+    }
+    
+    actualizarTotal();
+  }
+}
+
+function cargarMiniaturas(imagenes) {
+  const container = document.getElementById('miniaturas-container');
+  container.innerHTML = '';
+  
+  imagenes.forEach((img, index) => {
+    const miniatura = document.createElement('div');
+    miniatura.className = 'miniatura-horizontal';
+    if (index === 0) miniatura.classList.add('activa');
+    miniatura.setAttribute('data-img', img);
+    
+    const imgElement = document.createElement('img');
+    imgElement.src = img;
+    imgElement.alt = 'Vista ' + (index + 1);
+    
+    miniatura.appendChild(imgElement);
+    miniatura.onclick = () => cambiarImagenPrincipal(img, miniatura);
+    container.appendChild(miniatura);
+  });
+}
+
+function cambiarImagenPrincipal(nuevaImagen, miniaturaSeleccionada) {
+  document.getElementById('producto-imagen').src = nuevaImagen;
+  
+  const miniaturas = document.querySelectorAll('.miniatura-horizontal');
+  miniaturas.forEach(m => m.classList.remove('activa'));
+  miniaturaSeleccionada.classList.add('activa');
+}
+
+function seleccionarColor(color, colorCode, boton) {
+  colorSeleccionado = color;
+  document.getElementById('color-seleccionado-texto').innerHTML = 'Color seleccionado: <span style="color: ' + colorCode + '; font-weight: bold;">' + color + '</span>';
+  
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  boton.classList.add('active');
+}
+
+function cambiarCantidad(delta) {
+  let nuevaCantidad = cantidad + delta;
+  if (nuevaCantidad >= 1 && nuevaCantidad <= 10) {
+    cantidad = nuevaCantidad;
+    document.getElementById('cantidad').value = cantidad;
+    actualizarTotal();
+  }
+}
+
+function actualizarTotal() {
+  const total = productoActual.precio * cantidad;
+  document.getElementById('total-monto').textContent = '$' + total;
+}
+
+function enviarWhatsApp() {
+  if (!colorSeleccionado) {
+    alert('Por favor, selecciona un color para el producto');
+    return;
+  }
+  
+  const total = productoActual.precio * cantidad;
+  const mensaje = 'Hola, me interesa comprar:\n\n' +
+    'Producto: ' + productoActual.nombre + '\n' +
+    'Color: ' + colorSeleccionado + '\n' +
+    'Cantidad: ' + cantidad + '\n' +
+    'Precio unitario: $' + productoActual.precio + '\n' +
+    'Total: $' + total + '\n\n' +
+    '¿Podrían darme más información sobre la disponibilidad y formas de pago?';
+  
+  const mensajeCodificado = encodeURIComponent(mensaje);
+  const urlWhatsApp = 'https://wa.me/573001234567?text=' + mensajeCodificado;
+  
+  window.open(urlWhatsApp, '_blank');
+}
+
+cargarProducto();
+</script>
+
+<style>
+.detalle-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.detalle-producto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  background: white;
+  border-radius: 30px;
+  margin-top: 1rem;
+}
+
+/* Sección de imágenes - imagen arriba, miniaturas abajo */
+.detalle-imagen {
+  background: linear-gradient(135deg, #f5e6d3, #e8d9c4);
+  padding: 2rem;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Imagen principal grande */
+.imagen-principal-container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.imagen-principal-container img {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  border-radius: 15px;
+  object-fit: cover;
+}
+
+/* Miniaturas horizontales abajo */
+.miniaturas-horizontales {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.miniatura-horizontal {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.miniatura-horizontal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.miniatura-horizontal:hover {
+  transform: scale(1.05);
+}
+
+.miniatura-horizontal.activa {
+  border-color: #e07a5f;
+  box-shadow: 0 4px 12px rgba(224, 122, 95, 0.3);
+}
+
+/* Información del producto */
+.detalle-info {
+  padding: 2rem 2rem 2rem 0;
+}
+
+.detalle-info h1 {
+  font-size: 2rem;
+  color: #2c4a4f;
+  margin-bottom: 0.5rem;
+}
+
+.precio {
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #e07a5f, #f4a261);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 1.5rem;
+}
+
+.descripcion h3,
+.caracteristicas h3,
+.selector-color h3,
+.cantidad-selector h3 {
+  color: #2c4a4f;
+  margin-bottom: 0.8rem;
+  font-size: 1.2rem;
+}
+
+.descripcion p {
+  color: #6b7a6e;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.caracteristicas ul {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 1.5rem;
+}
+
+.caracteristicas li {
+  padding: 0.5rem 0;
+  color: #6b7a6e;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.colores {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.color-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 1.2rem;
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 40px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.color-btn:hover {
+  border-color: #e07a5f;
+  transform: translateY(-2px);
+}
+
+.color-btn.active {
+  border-color: #e07a5f;
+  background: linear-gradient(135deg, rgba(224, 122, 95, 0.1), rgba(244, 162, 97, 0.1));
+}
+
+.color-muestra {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.color-seleccionado {
+  margin-top: 0.8rem;
+  color: #6b7a6e;
+  font-size: 0.9rem;
+}
+
+.color-seleccionado span {
+  font-weight: 600;
+  color: #e07a5f;
+}
+
+.cantidad-control {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.cantidad-btn {
+  width: 40px;
+  height: 40px;
+  border: 2px solid #e0e0e0;
+  background: white;
+  border-radius: 12px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: bold;
+}
+
+.cantidad-btn:hover {
+  border-color: #e07a5f;
+  background: #e07a5f;
+  color: white;
+}
+
+.cantidad-control input {
+  width: 80px;
+  height: 40px;
+  text-align: center;
+  font-size: 1.1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  background: white;
+  font-weight: 500;
+}
+
+.total-precio {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  border-top: 2px solid #f0f0f0;
+  margin: 1rem 0;
+}
+
+.total-monto {
+  font-size: 1.8rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #e07a5f, #f4a261);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-comprar {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, #e07a5f, #f4a261);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 1rem;
+}
+
+.btn-comprar:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(224, 122, 95, 0.3);
+}
+
+@media (max-width: 768px) {
+  .detalle-container {
+    padding: 1rem;
+  }
+  
+  .detalle-producto {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .detalle-info {
+    padding: 0 1.5rem 2rem;
+  }
+  
+  .detalle-info h1 {
+    font-size: 1.5rem;
+  }
+  
+  .precio {
+    font-size: 1.5rem;
+  }
+  
+  .total-monto {
+    font-size: 1.4rem;
+  }
+  
+  .imagen-principal-container img {
+    max-width: 100%;
+  }
+  
+  .miniatura-horizontal {
+    width: 65px;
+    height: 65px;
+  }
+}
+</style>
+</body>
+</html> 
